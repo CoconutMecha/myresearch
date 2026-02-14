@@ -164,21 +164,77 @@ two_level_bvh_node_sdf::two_level_bvh_node_sdf(hitable** l, int n, float t0, flo
         return;
     }
     // n<=5 叶子节点
+    // if (n <= MIN_OBJECTS) {
+    //     // 计算当前稠密区的SDF簇信息（中心+半径）
+    //     aabb total_box;
+    //     l[0]->bounding_box(t0, t1, total_box);
+    //     for (int i = 1; i < n; ++i) {
+    //         aabb temp_box;
+    //         l[i]->bounding_box(t0, t1, temp_box);
+    //         total_box = surrounding_box(total_box, temp_box);
+    //     }
+    //     get_cluster_info(l, n, total_box, sdf_cluster_center, sdf_cluster_radius);
+    //     // 标记为SDF叶子节点，包围盒沿用总包围盒
+    //     is_sdf_leaf = true;
+    //     box = total_box;
+    //     return;
+    // }
+
+    //优化逻辑，防止全局退化，引入一个 “密度判据”，只有当填充率（Fill Rate）够高（即稠密）时
     if (n <= MIN_OBJECTS) {
-        // 计算当前稠密区的SDF簇信息（中心+半径）
+        // 1. 先计算总包围盒（原逻辑）
         aabb total_box;
         l[0]->bounding_box(t0, t1, total_box);
+        
+        // 预估几何体的实体体积总和
+        float geo_volume_sum = 0.0f; 
+        
+        // 辅助Lambda：计算单个几何体体积（如果你类里有volume()函数更好，没有则估算）
+        auto get_approx_volume = [](hitable* obj, float t0, float t1) -> float {
+            sphere* s = dynamic_cast<sphere*>(obj);
+            if (s) return 4.18879f * s->radius * s->radius * s->radius; // 4/3 * pi * r^3
+            
+            cube* c = dynamic_cast<cube*>(obj);
+            // 假设cube有获取边长的方法，或者通过包围盒估算
+            if (c) { 
+                 aabb box; c->bounding_box(t0, t1, box);
+                 vec3 d = box.vmax() - box.vmin();
+                 return d.x() * d.y() * d.z();
+            }
+            // 默认用包围盒体积估算
+            aabb box; obj->bounding_box(t0, t1, box);
+            vec3 d = box.vmax() - box.vmin();
+            return d.x() * d.y() * d.z() * 0.5f; // 非规则物体假设占包围盒一半
+        };
+
+        geo_volume_sum += get_approx_volume(l[0], t0, t1);
+
         for (int i = 1; i < n; ++i) {
             aabb temp_box;
             l[i]->bounding_box(t0, t1, temp_box);
             total_box = surrounding_box(total_box, temp_box);
+            geo_volume_sum += get_approx_volume(l[i], t0, t1);
         }
-        get_cluster_info(l, n, total_box, sdf_cluster_center, sdf_cluster_radius);
-        // 标记为SDF叶子节点，包围盒沿用总包围盒
-        is_sdf_leaf = true;
-        box = total_box;
-        return;
-    }
+
+        // 2. 计算包围盒体积
+        vec3 dims = total_box.vmax() - total_box.vmin();
+        float box_volume = dims.x() * dims.y() * dims.z();
+        
+        // 防止除零
+        if (box_volume < 1e-6f) box_volume = 1e-6f;
+
+        // 3. 核心判据：SDF 密度阈值 (建议 0.1 ~ 0.3)
+        // 含义：如果实体占了包围盒 20% 以上的空间，才值得做 SDF
+        const float SDF_DENSITY_THRESHOLD = 0.2f; 
+        float fill_rate = geo_volume_sum / box_volume;
+
+        // 【关键修改点】只有满足密度条件，才成为 SDF 叶子
+        if (fill_rate > SDF_DENSITY_THRESHOLD) {
+            get_cluster_info(l, n, total_box, sdf_cluster_center, sdf_cluster_radius);
+            is_sdf_leaf = true;
+            box = total_box;
+            return; //只有稠密时才返回，结束构造
+        }
 
     // 与普通2-BVH对齐
     hitable** arr = copy_hitable_array(l, n);
