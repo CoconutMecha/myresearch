@@ -235,6 +235,7 @@ two_level_bvh_node_sdf::two_level_bvh_node_sdf(hitable** l, int n, float t0, flo
             box = total_box;
             return; //只有稠密时才返回，结束构造
         }
+    }
 
     // 与普通2-BVH对齐
     hitable** arr = copy_hitable_array(l, n);

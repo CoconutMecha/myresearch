@@ -1,7 +1,7 @@
-src/some_spheres.o: src/some_spheres.cpp include/ray.h include/vec3.h \
- include/hitable.h include/bvh/aabb.h include/camera.h \
- include/scenes/obj_scenes.h include/scenes/obj_scene_loader.h \
- include/hitablelist.h include/hitable.h include/bvh/bvh_node.h \
+src/main.o: src/main.cpp include/ray.h include/vec3.h include/hitable.h \
+ include/bvh/aabb.h include/camera.h include/scenes/obj_scenes.h \
+ include/scenes/obj_scene_loader.h include/hitablelist.h \
+ include/hitable.h include/bvh/bvh_node.h \
  include/bvh/two_level_bvh_node.h include/bvh/aabb.h \
  include/bvh/../object/sphere.h include/material/material.h \
  include/bvh/../object/cube.h include/bvh/two_level_bvh_node_sdf.h \

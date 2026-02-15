@@ -17,7 +17,7 @@
 int g_hit_test_count = 0;
 
 //切换方案隐式场景（几何簇）=0/显示场景（树林）=1
-int select_scenes = 1;
+int select_scenes = 0;
 
 //世界初始化为基础场景
  hitable* world = nullptr;
@@ -60,8 +60,8 @@ int main() {
     }
 
     // 渲染参数
-    int nx = 1920;
-    int ny = 1080;
+    int nx = 200;
+    int ny = 100;
     int ns = 10;
 
     ppm_file << "P3\n" << nx << " " << ny << "\n255\n";
