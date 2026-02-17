@@ -3,7 +3,7 @@
 #include "hitable.h"
 #include "material/material.h"
 
-extern int g_hit_test_count;
+extern long long int g_hit_test_count;
 class sphere:public hitable
 {
     public:

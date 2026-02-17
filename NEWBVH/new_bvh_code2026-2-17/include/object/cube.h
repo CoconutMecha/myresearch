@@ -4,7 +4,7 @@
 #include "material/material.h"
 
 // 和球体一致：全局相交测试计数
-extern int g_hit_test_count;
+extern long long int g_hit_test_count;
 
 // ========== 修复1：新增sign函数实现（解决undefined，仅适配float）==========
 inline float sign(float x) {

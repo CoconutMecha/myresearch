@@ -14,7 +14,7 @@
 #include "scenes/sphere_scenes.h"
 
 // 全局变量：相交测试次数（用 extern 对应）
-int g_hit_test_count = 0;
+long long int g_hit_test_count = 0;
 
 //切换方案隐式场景（几何簇）=0/显示场景（树林）=1
 int select_scenes = 0;
@@ -91,6 +91,7 @@ int main() {
     if(select_scenes==0)
     {
         // --- 方案B：几何簇场景,取消对应算法的注释即可, ---
+        //world =  basic_1v1_geo_scene()
         // world = dense_1v1_geo_bvh_single();//单层bvh，梯度方差选轴
         //world = dense_sparse_spheres_basic_two_level_bvh();//普通双层bvh，随机选轴均分
         world = dense_sparse_spheres_sdf_two_level_bvh();//本文的算法，sdf选轴，步进优化

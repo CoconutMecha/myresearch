@@ -21,7 +21,7 @@
 #include "bvh/two_level_bvh_node.h"
 
 // 全局统计：几何总相交测试次数（球+立方体通用）
-extern int g_hit_test_count;
+extern long long int g_hit_test_count;
 
 // 0~1随机数函数（重写，更稳定）
 inline float rand_01() {
@@ -162,7 +162,7 @@ int gen_dense_sparse_geo_1v1(hitable** list, int max_n) {
     const int arm_count = 7;            // 螺旋臂数量
     const float r_min = 3.0f;
     const float r_max = 38.0f;
-    const float dr = 0.055f;            // 半径步长（越小越密）
+    const float dr = 0.055f;            // 半径步长（越小越密），改变取值控制场景压力（0.50f,0.20f,0.10f,0.055f(默认场景),0.025f,0.010f）
     const float spiral_speed = 0.55f;   // 螺旋速度（大=更紧密）
     const float pitch = 0.30f;          // 上升速度（竖向高度变化）
     const float vertical_twist = 0.25f; // 每转自身倾斜，使之像龙卷风
@@ -235,6 +235,7 @@ hitable* basic_1v1_geo_scene() {
     // 数组大小50001：预留足够空间，避免高密集场景数组越界（控制变量核心，无崩溃）
     hitable** list = new hitable *[50001];
     int geom_num = gen_dense_sparse_geo_1v1(list, 50000);
+    cout<<"总数："<<geom_num;
     return new hitablelist(list, geom_num);
 }
 
@@ -242,6 +243,7 @@ hitable* basic_1v1_geo_scene() {
 hitable* dense_1v1_geo_bvh_single() {
     hitable** list = new hitable *[50001];
     int geom_num = gen_dense_sparse_geo_1v1(list, 50000);
+    cout<<"总数："<<geom_num;
     return new bvh_node(list, geom_num, 0.0f, 1.0f);
 }
 
@@ -249,6 +251,7 @@ hitable* dense_1v1_geo_bvh_single() {
 hitable* dense_sparse_spheres_basic_two_level_bvh() {
     hitable** list = new hitable *[50001];
     int geom_num = gen_dense_sparse_geo_1v1(list, 50000);
+    cout<<"总数："<<geom_num;
     return new two_level_bvh_node(list, geom_num, 0.0f, 1.0f);
 }
 

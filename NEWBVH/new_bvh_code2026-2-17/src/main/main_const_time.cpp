@@ -17,7 +17,7 @@
 #include "scenes/obj_scenes.h"
 #include "scenes/sphere_scenes.h"
 
-int g_hit_test_count = 0;
+long long int g_hit_test_count = 0;
 
 // 使用对比：0=球簇场景，1=OBJ树场景
 int select_scenes = 1;
