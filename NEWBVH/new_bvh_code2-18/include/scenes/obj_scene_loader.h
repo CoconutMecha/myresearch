@@ -9,6 +9,7 @@
 #include "bvh/two_level_bvh_node_sdf.h"
 #include "bvh/two_level_bvh_node_sdf_nostep.h"
 #include "bvh/two_level_bvh_node_octree.h"
+#include "bvh/sah_bvh.h"
 #include "object/triangle.h"
 #include "material/lambertian.h"
 #include "texture/const_texture.h"
@@ -21,6 +22,8 @@
 #include <unordered_map>
 #include <memory>
 #include <iostream>
+
+extern long long int g_hit_test_count;
 
 struct obj_scene_assets {
     // 用于统一释放（你的 hitablelist/bvh 都不 delete 叶子对象）
@@ -110,7 +113,8 @@ enum class obj_accel_type {
     //消融实验
     TWO_LEVEL_SDF_BVH_NOSTEP = 4,
     //空间划分算法对比
-    TWO_LEVEL_SDF_BVH_OCTREE = 5
+    TWO_LEVEL_SDF_BVH_OCTREE = 5,
+    SAH_BVH = 6
 };
 
 inline hitable* load_obj_scene(const std::string& obj_path,
@@ -254,18 +258,20 @@ inline hitable* load_obj_scene(const std::string& obj_path,
     int n = (int)out_assets.hitable_ptrs.size();
 
     switch (accel) {
-        case obj_accel_type::LIST:
+        case obj_accel_type::LIST://五加速
             return new hitablelist(arr, n);
-        case obj_accel_type::BVH_SINGLE:
+        case obj_accel_type::BVH_SINGLE://单层bvh
             return new bvh_node(arr, n, t0, t1);
-        case obj_accel_type::TWO_LEVEL_BVH:
+        case obj_accel_type::TWO_LEVEL_BVH://双层bvh
             return new two_level_bvh_node(arr, n, t0, t1);
-        case obj_accel_type::TWO_LEVEL_SDF_BVH:
+        case obj_accel_type::TWO_LEVEL_SDF_BVH://本文
             return new two_level_bvh_node_sdf(arr, n, t0, t1);
-        case obj_accel_type::TWO_LEVEL_SDF_BVH_NOSTEP:
+        case obj_accel_type::TWO_LEVEL_SDF_BVH_NOSTEP://消融无步进
              return new two_level_bvh_node_sdf_nostep(arr, n, t0, t1);
-        case obj_accel_type::TWO_LEVEL_SDF_BVH_OCTREE:
+        case obj_accel_type::TWO_LEVEL_SDF_BVH_OCTREE://八叉树
              return new octree_guided_two_level_bvh_node(arr, n, t0, t1);
+        case obj_accel_type::SAH_BVH://SAH
+             return new sah_bvh(arr, n, t0, t1);
         default:
             return new bvh_node(arr, n, t0, t1);
     }

@@ -2,7 +2,7 @@
 #define BVH_TWO_LEVEL_BVH_NODE_SDF_H
 
 #include "../hitable.h"
-#include "aabb.h"
+#include "bvh/aabb.h"
 #include "bvh_node.h"
 #include "../sdf/sdf.h"
 #include "../object/sphere.h"
@@ -10,7 +10,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <algorithm>
-
+#include "sah/bvh_node_sah.h"
 using namespace std;
 
 // SDF梯度方差智能选轴，与普通BVH区分
@@ -270,8 +270,10 @@ two_level_bvh_node_sdf::two_level_bvh_node_sdf(hitable** l, int n, float t0, flo
     sort_by_axis(arr, n, split_axis);
     int left_n = n / 2;
     int right_n = n - left_n;
-    left_bvh = new bvh_node(arr, left_n, t0, t1);
-    right_bvh = new bvh_node(arr + left_n, right_n, t0, t1);
+    // left_bvh = new bvh_node(arr, left_n, t0, t1);
+    // right_bvh = new bvh_node(arr + left_n, right_n, t0, t1);
+    left_bvh = new bvh_node_sah(arr, left_n, t0, t1);
+    right_bvh = new bvh_node_sah(arr + left_n, right_n, t0, t1);
 
     aabb l_box, r_box;
     left_bvh->bounding_box(t0, t1, l_box);

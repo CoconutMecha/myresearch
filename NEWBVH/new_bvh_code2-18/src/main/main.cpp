@@ -60,8 +60,8 @@ int main() {
     }
 
     // 渲染参数
-    int nx = 200;
-    int ny = 100;
+    int nx = 1920;
+    int ny = 1080;
     int ns = 10;
 
     ppm_file << "P3\n" << nx << " " << ny << "\n255\n";
@@ -97,6 +97,7 @@ int main() {
         world = dense_sparse_spheres_sdf_two_level_bvh();//本文的算法，sdf选轴，步进优化
         // world = dense_sparse_spheres_octree_two_level_bvh();//同类算法，八叉树选轴
         // world = dense_sparse_spheres_sdf_two_level_bvh_nostep();//消融实验无步进的sdf选轴双层bvh
+        //world = basic_sah_bvh();
         //同类算法SAH选轴
 
     }
@@ -105,25 +106,21 @@ int main() {
     // =========================
     // 相机（参数1）
     // =========================
-    // 方案一：标准全景 (Cinematic / Studio Look)
-// 位置：退得足够远，且稍微抬高，形成 45度角俯视
-    vec3 look_from(28.0f, 18.0f, 28.0f); 
+    // vec3 look_from(25.0f, 20.0f, 25.0f);
+    // vec3 look_at(0.0f, 0.0f, 0.0f);
+    // vec3 vup(0.0f, 1.0f, 0.0f);
+    // float vfov = 50.0f;
+    // float aspect_ratio = float(nx) / float(ny);
+    // float aperture = 0.02f;
+    // float dist_to_focus = (look_from - look_at).length();
 
-    // 目标：看向螺旋的“腰部”而不是脚底 (假设高度是20，看向Y=8的位置)
-    vec3 look_at(0.0f, 8.0f, 0.0f);      
-
+    vec3 look_from(28.0f, 18.0f, 28.0f);
+    vec3 look_at(0.0f, 8.0f, 0.0f);
     vec3 vup(0.0f, 1.0f, 0.0f);
-
-    // 视野：使用较小的FOV (长焦)，产生“压缩感”，让密集的龙群看起来更壮观
-    float vfov = 25.0f; 
-
+    float dist_to_focus = (look_from - look_at).length();
+    float aperture = 0.1f;
+    float vfov = 25.0f;
     float aspect_ratio = float(nx) / float(ny);
-
-    // 光圈：稍微加一点点景深（模糊背景），增加真实感
-    float aperture = 0.1f; 
-
-    // 自动计算对焦距离 (保持不变)
-    float dist_to_focus = (look_from - look_at).length(); 
 
     camera cam(look_from, look_at, vup, vfov, aspect_ratio, aperture, dist_to_focus);
 
@@ -170,3 +167,4 @@ int main() {
     ppm_file.close();
     return 0;
 }
+

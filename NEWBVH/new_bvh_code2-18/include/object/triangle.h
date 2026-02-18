@@ -22,6 +22,7 @@ public:
           mat_ptr(m), has_vn(_has_vn), has_vt(_has_vt) {}
 
     virtual bool hit(const ray& r, float tmin, float tmax, hit_record& rec) const override {
+        g_hit_test_count++;
         // M?ller¨CTrumbore
         const float EPS = 1e-7f;
         vec3 e1 = v1 - v0;

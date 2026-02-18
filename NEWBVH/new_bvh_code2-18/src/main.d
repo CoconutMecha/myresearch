@@ -5,8 +5,9 @@ src/main.o: src/main.cpp include/ray.h include/vec3.h include/hitable.h \
  include/bvh/two_level_bvh_node.h include/bvh/aabb.h \
  include/bvh/../object/sphere.h include/material/material.h \
  include/bvh/../object/cube.h include/bvh/two_level_bvh_node_sdf.h \
- include/bvh/../hitable.h include/bvh/aabb.h include/bvh/bvh_node.h \
- include/bvh/../sdf/sdf.h include/bvh/two_level_bvh_node_sdf_nostep.h \
+ include/bvh/../hitable.h include/bvh/bvh_node.h include/bvh/../sdf/sdf.h \
+ include/sah/bvh_node_sah.h include/sah/../hitable.h \
+ include/bvh/two_level_bvh_node_sdf_nostep.h include/bvh/aabb.h \
  include/bvh/two_level_bvh_node_octree.h include/oct_tree/oct_tree.h \
  include/object/triangle.h include/material/lambertian.h \
  include/texture/texture.h include/texture/const_texture.h \
