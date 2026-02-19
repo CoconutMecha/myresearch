@@ -211,8 +211,9 @@ two_level_bvh_node_sdf_nostep::two_level_bvh_node_sdf_nostep(hitable** l, int n,
     sort_by_axis(arr, n, split_axis);
     int left_n = n / 2;
     int right_n = n - left_n;
-    left_bvh = new bvh_node(arr, left_n, t0, t1);
-    right_bvh = new bvh_node(arr + left_n, right_n, t0, t1);
+    //与消融前保持一致
+    left_bvh = new bvh_node_sah(arr, left_n, t0, t1);
+    right_bvh = new bvh_node_sah(arr + left_n, right_n, t0, t1);
 
     // 合并左右子BVH包围盒，作为当前节点包围盒
     aabb l_box, r_box;

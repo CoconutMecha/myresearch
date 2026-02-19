@@ -87,9 +87,9 @@ long long int g_hit_test_count = 0;
 int select_scenes = 1; // 0=几何簇, 1=OBJ
 
 // 渲染配置 (推荐用于画折线图的参数)
-const int nx = 1920;    // 分辨率宽
-const int ny = 1080;    // 分辨率高
-const int ns = 10;      // 采样数 (1=最快，适合测算法性能；100=出图用)
+const int nx = 800;    // 分辨率宽
+const int ny = 600;    // 分辨率高
+const int ns = 1;      // 采样数 (1=最快，适合测算法性能；100=出图用)
 
 // ----------------------
 //   4. 核心渲染逻辑
@@ -142,7 +142,7 @@ int main() {
     auto build_start = std::chrono::high_resolution_clock::now();
 
     if (select_scenes == 1) {
-        world = obj_scene_build("models/tree/6treeobj/obj/500/Untitled.obj", obj_assets, obj_accel_type::SAH_BVH);
+        world = obj_scene_build("models/tree/6treeobj/obj/500/Untitled.obj", obj_assets, obj_accel_type::TWO_LEVEL_SDF_BVH);
     } else {
         // 在这里切换你的对比算法
         // --- 方案B：几何簇场景,取消对应算法的注释即可, ---
