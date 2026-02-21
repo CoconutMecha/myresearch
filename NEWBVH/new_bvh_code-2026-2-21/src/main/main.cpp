@@ -143,7 +143,7 @@ int main() {
                 col += color(r, world, 0);
             }
 
-            col /= static_cast<float>(ns);
+            col /= static_cast<float>(ns);//SSAA¿¹¾â³Ý
             col = vec3(std::sqrt(col[0]), std::sqrt(col[1]), std::sqrt(col[2])); // gamma
 
             int ir = static_cast<int>(255.99f * col[0]);

@@ -1,26 +1,29 @@
+#隐式场景渲染时间和无加速的加速比折线图
+
 import matplotlib.pyplot as plt
 import numpy as np
 
-# ---------------------- 全局样式设置（保留原有Nature风格） ----------------------
+# ---------------------- 全局样式设置（新增中文支持） ----------------------
 plt.rcParams.update({
-    'font.family': 'Arial',          # Nature指定字体
-    'font.size': 10,                 # 正文字号
-    'axes.linewidth': 1.0,           # 坐标轴宽度
-    'xtick.major.width': 1.0,        # x轴主刻度宽度
-    'ytick.major.width': 1.0,        # y轴主刻度宽度
-    'xtick.minor.width': 0.8,        # x轴次刻度宽度
-    'ytick.minor.width': 0.8,        # x轴次刻度宽度
-    'lines.linewidth': 1.8,          # 加粗线条，增强辨识度
-    'lines.markersize': 7,           # 增大标记点
-    'lines.solid_capstyle': 'round', # 线条端点圆润
-    'axes.spines.top': False,        # 隐藏顶部边框
-    'axes.spines.right': False,      # 隐藏右侧边框
-    'legend.frameon': False,         # 图例无边框（Nature风格）
+    'font.family': ['SimHei', 'Arial'],  # 优先黑体，兼容中文+英文
+    'font.size': 10,                     # 正文字号
+    'axes.linewidth': 1.0,               # 坐标轴宽度
+    'xtick.major.width': 1.0,            # x轴主刻度宽度
+    'ytick.major.width': 1.0,            # y轴主刻度宽度
+    'xtick.minor.width': 0.8,            # x轴次刻度宽度
+    'ytick.minor.width': 0.8,            # x轴次刻度宽度
+    'lines.linewidth': 1.8,              # 加粗线条，增强辨识度
+    'lines.markersize': 7,               # 增大标记点
+    'lines.solid_capstyle': 'round',     # 线条端点圆润
+    'axes.spines.top': False,            # 隐藏顶部边框
+    'axes.spines.right': False,          # 隐藏右侧边框
+    'legend.frameon': False,             # 图例无边框（Nature风格）
     'legend.fancybox': False,
     'legend.shadow': False,
     'legend.fontsize': 9,
-    'figure.dpi': 300,               # 高清渲染
-    'savefig.dpi': 300               # 兼容旧版本
+    'figure.dpi': 300,                   # 高清渲染
+    'savefig.dpi': 300,                  # 兼容旧版本
+    'axes.unicode_minus': False          # 解决负号显示异常
 })
 
 # ---------------------- 原始数据（保留你原有的绝对值） ----------------------
@@ -45,8 +48,8 @@ speedup_brute = [1.0]*len(x)  # 基准线，加速比恒为1
 # 整理加速比数据列表
 y_list = [speedup_brute, speedup_single, speedup_octree, speedup_sah, speedup_srm]
 
-# ---------------------- 样式配置（保留原有） ----------------------
-# 算法名称
+# ---------------------- 样式配置（保留英文图例） ----------------------
+# 算法名称（保留英文，符合学术规范）
 labels = [
     'Brute-force (Baseline)', 
     'Single-Level BVH', 
@@ -93,7 +96,7 @@ for i in range(len(y_list)):
             markeredgecolor=colors[i],
             markeredgewidth=marker_edge_widths[i])
 
-# ---------------------- 图表优化（SCI标准） ----------------------
+# ---------------------- 图表优化（SCI标准+中文适配） ----------------------
 # 绘制基准线（y=1），突出对比
 ax.axhline(y=1.0, color='#999999', linestyle='--', linewidth=1.0, alpha=0.8)
 
@@ -102,12 +105,12 @@ ax.set_xlim(min(x)-50, max(x)+50)  # x轴留少量边距
 ax.set_ylim(0, 30)                 # y轴范围适配加速比（0-30倍）
 ax.set_yticks(np.arange(0, 31, 5)) # y轴刻度间隔5
 
-# 设置坐标轴标签
-ax.set_xlabel('Object Number', fontsize=10, fontweight='normal')
-ax.set_ylabel('Speedup (×)', fontsize=10, fontweight='normal')  # 加速比标签
+# 设置坐标轴标签（改为中文）
+ax.set_xlabel('物体数量', fontsize=10, fontweight='normal')
+ax.set_ylabel('加速比 (×)', fontsize=10, fontweight='normal')  # 加速比标签
 
-# 设置标题
-ax.set_title('Rendering Speedup of Implicit Scene Algorithms', 
+# 设置标题（改为中文）
+ax.set_title('隐式场景算法渲染加速比对比', 
              fontsize=11, fontweight='bold', pad=15)
 
 # 图例位置（右上角，不遮挡数据）
@@ -118,7 +121,7 @@ ax.grid(True, axis='y', linestyle='--', alpha=0.2, color='#666666', linewidth=0.
 
 # ---------------------- 保存与显示 ----------------------
 plt.tight_layout()
-plt.savefig('render_speedup_plot.png', format='png', dpi=300, 
+plt.savefig('render_speedup_plot_cn.png', format='png', dpi=300, 
             bbox_inches='tight', pad_inches=0.1)
 plt.show()
 

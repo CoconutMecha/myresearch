@@ -1,6 +1,6 @@
 // ============================================================
 // main_const_time.cpp
-// 固定时间随机像素渲染版本
+// 固定时间随机像素渲染版本 (已添加 ns 抗锯齿)
 // ============================================================
 
 #include <cmath>
@@ -8,6 +8,7 @@
 #include <chrono>
 #include <iostream>
 #include <cstdlib>
+#include <vector>
 
 #include "ray.h"
 #include "hitable.h"
@@ -26,12 +27,12 @@ hitable* world = nullptr;
 obj_scene_assets obj_assets;
 
 // 随机 [0,1]
-inline float rand_01() {
-    return float(rand()) / float(RAND_MAX);
-}
+// inline float rand_01() {
+//     return float(rand()) / float(RAND_MAX);
+// }
 
 // ----------------------------------
-// 颜色计算（和你的渲染保持一致）
+// 颜色计算
 // ----------------------------------
 vec3 color(const ray &r, hitable *world, int depth) {
     hit_record temp_record;
@@ -56,9 +57,8 @@ vec3 color(const ray &r, hitable *world, int depth) {
     return (1.0f - t) * vec3(1,1,1) + t * vec3(0.5f, 0.7f, 1.0f);
 }
 
-
 // ============================================================
-// MAIN (固定时间渲染)
+// MAIN
 // ============================================================
 int main() {
 
@@ -74,10 +74,11 @@ int main() {
     }
 
     // --------------------------
-    // 分辨率（你可根据需要调整）
+    // 分辨率与采样设置
     // --------------------------
     int nx = 1920;
     int ny = 1080;
+    const int ns = 20; // 【新增】每像素采样数 (抗锯齿)
 
     ppm_file << "P3\n" << nx << " " << ny << "\n255\n";
 
@@ -86,9 +87,9 @@ int main() {
     // --------------------------
     if (select_scenes == 1) {
         world = obj_scene_build(
-            "models/tree/Untitled.obj",
+            "models/tree/6treeobj/obj/500/Untitled.obj",
             obj_assets,
-            obj_accel_type::BVH_SINGLE
+            obj_accel_type::TWO_LEVEL_SDF_BVH
         );
         if (!world) {
             std::cerr << "OBJ 场景加载失败\n";
@@ -96,6 +97,7 @@ int main() {
         }
     }
     else {
+        //world = dense_1v1_geo_bvh_single();
         world = dense_sparse_spheres_sdf_two_level_bvh();
     }
 
@@ -112,16 +114,14 @@ int main() {
 
     camera cam(look_from, look_at, vup, vfov, aspect_ratio, aperture, dist_to_focus);
 
-
     // --------------------------
     // 固定渲染时间（秒）
     // --------------------------
-    const double MAX_RENDER_TIME = 10.0; // 例如渲染 10 秒
+    const double MAX_RENDER_TIME = 1800.0; 
     auto start_time = std::chrono::high_resolution_clock::now();
 
-
     // --------------------------
-    // 累积颜色 buffer（浮点）
+    // 累积颜色 buffer
     // --------------------------
     std::vector<vec3> framebuffer(nx * ny, vec3(0,0,0));
     std::vector<int> sample_count(nx * ny, 0);
@@ -139,19 +139,21 @@ int main() {
         // 随机像素
         int i = rand() % nx;
         int j = rand() % ny;
-
-        // 像素索引（从左下到右上的顺序）
         int idx = j * nx + i;
 
-        // 随机采样
-        float u = (i + rand_01()) / float(nx);
-        float v = (j + rand_01()) / float(ny);
+        // 【修改】这里加入 ns 循环，每次选中像素后发射 ns 条光线
+        vec3 pixel_color_accum(0, 0, 0);
+        for(int s = 0; s < ns; ++s) {
+            float u = (i + rand_01()) / float(nx);
+            float v = (j + rand_01()) / float(ny);
 
-        ray r = cam.get_ray(u, v);
-        vec3 c = color(r, world, 0);
+            ray r = cam.get_ray(u, v);
+            pixel_color_accum += color(r, world, 0);
+        }
 
-        framebuffer[idx] += c;
-        sample_count[idx] += 1;
+        // 将这一轮 ns 次的采样结果累加到帧缓存
+        framebuffer[idx] += pixel_color_accum;
+        sample_count[idx] += 1; // 这里的 count 代表“该像素被完整渲染了几轮”
     }
 
     // --------------------------
@@ -162,10 +164,13 @@ int main() {
             int idx = j * nx + i;
 
             vec3 col = framebuffer[idx];
-            int count = sample_count[idx];
+            int rounds = sample_count[idx];
 
-            if (count > 0)
-                col /= float(count);
+            if (rounds > 0) {
+                // 总采样次数 = 轮数 * 每轮采样数 (ns)
+                float total_samples = float(rounds * ns);
+                col /= total_samples;
+            }
 
             col = vec3(std::sqrt(col[0]), std::sqrt(col[1]), std::sqrt(col[2]));
 
@@ -181,6 +186,28 @@ int main() {
         }
     }
 
+    // --------------------------
+    // 统计并输出渲染比例
+    // --------------------------
+    int total_pixels = nx * ny;
+    int rendered_pixels = 0;
+    
+    for (int count : sample_count) {
+        if (count > 0) {
+            rendered_pixels++;
+        }
+    }
+
+    double percentage = (static_cast<double>(rendered_pixels) / static_cast<double>(total_pixels)) * 100.0;
+
+    std::cout << "\n==============================\n";
+    std::cout << "渲染完成统计:\n";
+    std::cout << "全部像素: " << total_pixels << "\n";
+    std::cout << "渲染像素: " << rendered_pixels << "\n";
+    std::cout << "覆盖比例: " << percentage << "%\n";
+    std::cout << "每像素采样(ns): " << ns << "\n";
+    std::cout << "==============================\n";
     std::cout << "固定时间渲染结束，已写出 output_const_time.ppm\n";
+
     return 0;
 }
